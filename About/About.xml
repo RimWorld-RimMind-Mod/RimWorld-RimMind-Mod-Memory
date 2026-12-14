@@ -14,7 +14,7 @@ Three-layer cognitive memory hierarchy and temporal context engine for RimWorld.
 [b]v2.0 Clean Architecture &amp; RimWorld 1.6 / 1.7 Dual-Version Support:[/b]
 [list]
 [*][b]RimWorld 1.6 &amp; 1.7 (Waylith / .NET 10) Ready[/b]: Native multi-target compilation supporting both RimWorld 1.6 (.NET Framework 4.8) and RimWorld 1.7 (.NET 10 / Harmony 2.x &amp; 3.x).
-[*][b]v2.0 4-Zone KV-Cache Prefix Alignment[/b]: Consolidated Deep/Reflective memories are aligned with Zone 2 static pawn profiles, achieving 80%+ prefix cache hit stability across seasons. Note: v1.x saves are not compatible with v2.0.
+[*][b]v2.0 4-Zone KV-Cache Friendly Injection[/b]: Dynamic colonist memories (`memory_pawn`, `L3_State`) and colony chronicles (`memory_narrator`, `L4_History`) are injected into dynamic zones without invalidating Zone 1-2 static KV-cache prefixes. Note: v1.x saves are not compatible with v2.0.
 [*][b]Biologically Inspired 3-Tier Storage[/b]: Combines Active (Sensory/Working), Archive (Episodic), and Deep/Dark (Long-Term Reflection) memory tiers with natural importance decay.
 [/list]
 
@@ -26,7 +26,7 @@ RimMind is an enterprise-grade, AI-powered RimWorld mod suite. Integrated with L
 [tr][th]Mod[/th][th]Responsibility[/th][th]Dependencies[/th][th]GitHub[/th][/tr]
 [tr][td]RimMind-Core[/td][td]LLM runtime, 4-Zone context engine, async queue, ToolCall registry &amp; F8 Hub[/td][td]Harmony[/td][td][url=https://github.com/RimWorld-RimMind-Mod/RimWorld-RimMind-Mod-Core]Link[/url][/td][/tr]
 [tr][td]RimMind-Actions[/td][td]Composite ToolCall mechanisms, battlefield triage &amp; autonomous construction[/td][td]Core[/td][td][url=https://github.com/RimWorld-RimMind-Mod/RimWorld-RimMind-Mod-Actions]Link[/url][/td][/tr]
-[tr][td]RimMind-Advisor[/td][td]Colonist self-reflective advice cards, 5-domain autonomy &amp; player approval[/td][td]Core, Actions[/td][td][url=https://github.com/RimWorld-RimMind-Mod/RimWorld-RimMind-Mod-Advisor]Link[/url][/td][/tr]
+[tr][td]RimMind-Advisor[/td][td]Colonist self-reflective advice cards, 6-domain autonomy &amp; player approval[/td][td]Core, Actions[/td][td][url=https://github.com/RimWorld-RimMind-Mod/RimWorld-RimMind-Mod-Advisor]Link[/url][/td][/tr]
 [tr][td]RimMind-Dialogue[/td][td]Contextual spoken dialogue via express_dialogue ToolCall &amp; speech bubbles[/td][td]Core[/td][td][url=https://github.com/RimWorld-RimMind-Mod/RimWorld-RimMind-Mod-Dialogue]Link[/url][/td][/tr]
 [tr][td][b]RimMind-Memory[/b][/td][td]3-Tier cognitive memory hierarchy, work aggregation &amp; temporal decay[/td][td]Core[/td][td][url=https://github.com/RimWorld-RimMind-Mod/RimWorld-RimMind-Mod-Memory]Link[/url][/td][/tr]
 [tr][td]RimMind-Personality[/td][td]LLM psychological profiles, state-transition reflections &amp; dynamic mood thoughts[/td][td]Core[/td][td][url=https://github.com/RimWorld-RimMind-Mod/RimWorld-RimMind-Mod-Personality]Link[/url][/td][/tr]
@@ -45,8 +45,8 @@ RimMind is an enterprise-grade, AI-powered RimWorld mod suite. Integrated with L
 
 [h2]Core Features[/h2]
 [list]
-[*][b]Active Memory (Tier 1)[/b] - Detailed chronological records of recent events, immediately available for conversational and tactical recall.
-[*][b]Archive Memory (Tier 2)[/b] - Importance-sorted episodic milestones that retain essential narrative facts while pruning trivial noise.
+[*][b]Active Memory (Tier 1)[/b] - Detailed chronological records of recent events, immediately available for conversational and tactical recall; unpinned entries decay daily alongside Archive.
+[*][b]Archive Memory (Tier 2)[/b] - Importance-sorted episodic milestones that retain essential narrative facts while pruning trivial noise through daily importance decay.
 [*][b]Deep / Dark Memory (Tier 3)[/b] - Permanent psychological impressions synthesized daily by AI (under 50 words each), capturing life-defining traumas, loyalties, and convictions.
 [*][b]Work Session Aggregation[/b] - Automatically merges consecutive identical jobs (e.g., "Hauled 12 items over 4.8 hours") into a single entry to prevent token bloat.
 [*][b]Natural Importance Decay &amp; Storyteller Sync[/b] - Routine tasks fade over time while high-significance events (importance 0.8 or higher) persist and automatically synchronize to [code]RimMind-Storyteller[/code]'s narrative chronicle.
@@ -65,7 +65,7 @@ RimMind is an enterprise-grade, AI-powered RimWorld mod suite. Integrated with L
 
 [h2]Frequently Asked Questions[/h2]
 [b]Q: Does Memory consume a lot of tokens?[/b]
-A: No. Work aggregation, configurable injection ratios, and Zone 2 KV-cache alignment keep token usage compact and cache-friendly.
+A: No. Work aggregation, configurable injection ratios, dual temporal decay, and dynamic-zone (`L3_State`/`L4_History`) context placement keep token usage compact while preserving static KV-cache prefixes.
 
 [b]Q: Are memories saved with my colony save file?[/b]
 A: Yes. All three memory tiers for every colonist and the Storyteller are serialized in your RimWorld save file, and you can also pin or add custom manual memories in the UI.</description>
