@@ -12,32 +12,32 @@ namespace RimMind.Memory.Core
     {
         public bool AddPawnMemory(string content, MemoryKind kind, int tick, float importance, string? pawnId)
         {
-            if (!RimMindMemoryMod.Settings.enableMemory) return false;
+            if (!RimMindMemoryMod.CurrentSettings.enableMemory) return false;
 
             var pawn = RimMindPawnLookup.FindPawnById(pawnId ?? string.Empty);
             var world = RimMindMemoryWorldComponent.Instance;
             if (pawn == null || world == null) return false;
 
             world.AddPawnMemory(pawn, MemoryEntry.Create(content, ToMemoryType(kind), tick, importance),
-                RimMindMemoryMod.Settings.maxActive, RimMindMemoryMod.Settings.maxArchive);
+                RimMindMemoryMod.CurrentSettings.maxActive, RimMindMemoryMod.CurrentSettings.maxArchive);
             return true;
         }
 
         public bool AddNarratorMemory(string content, int tick, float importance)
         {
-            if (!RimMindMemoryMod.Settings.enableMemory) return false;
+            if (!RimMindMemoryMod.CurrentSettings.enableMemory) return false;
 
             var world = RimMindMemoryWorldComponent.Instance;
             if (world == null) return false;
 
             world.AddNarratorMemory(MemoryEntry.Create(content, MemoryType.Event, tick, importance),
-                RimMindMemoryMod.Settings.narratorMaxActive, RimMindMemoryMod.Settings.narratorMaxArchive);
+                RimMindMemoryMod.CurrentSettings.narratorMaxActive, RimMindMemoryMod.CurrentSettings.narratorMaxArchive);
             return true;
         }
 
         public IReadOnlyList<NarratorMemoryEntry> GetRecentNarrations(int maxEntries)
         {
-            if (maxEntries <= 0 || !RimMindMemoryMod.Settings.enableMemory)
+            if (maxEntries <= 0 || !RimMindMemoryMod.CurrentSettings.enableMemory)
                 return System.Array.Empty<NarratorMemoryEntry>();
 
             var world = RimMindMemoryWorldComponent.Instance;

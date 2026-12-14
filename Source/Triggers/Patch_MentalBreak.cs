@@ -17,7 +17,7 @@ namespace RimMind.Memory.Triggers
         static void Postfix(MentalStateHandler __instance, MentalStateDef stateDef, bool __result)
         {
             if (!__result) return;
-            if (!MemoryTriggerHelper.ShouldProcess(RimMindMemoryMod.Settings.triggerMentalBreak)) return;
+            if (!MemoryTriggerHelper.ShouldProcess(RimMindMemoryMod.CurrentSettings.triggerMentalBreak)) return;
 
             try
             {

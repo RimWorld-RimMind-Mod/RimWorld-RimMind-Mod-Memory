@@ -26,14 +26,14 @@ namespace RimMind.Memory.Aggregation
         {
             _sessions.Clear();
             _lastPruneTick = 0;
-            Patch_AddHediff.ClearCooldowns();
+            MemoryGameEventHandlers.ClearCooldowns();
         }
 
         public override void LoadedGame()
         {
             _sessions.Clear();
             _lastPruneTick = 0;
-            Patch_AddHediff.ClearCooldowns();
+            MemoryGameEventHandlers.ClearCooldowns();
         }
 
         public override void GameComponentTick()
@@ -243,7 +243,7 @@ namespace RimMind.Memory.Aggregation
 
         private void TryUpgradeToNarrator(Pawn pawn, string content, int now, float importance, RimMindMemoryWorldComponent wc)
         {
-            var settings = RimMindMemoryMod.Settings;
+            var settings = RimMindMemoryMod.CurrentSettings;
             if (importance >= settings.pawnToNarratorThreshold)
             {
                 string pawnName = pawn.Name?.ToStringShort ?? pawn.LabelShort;

@@ -24,7 +24,7 @@ namespace RimMind.Memory.Debug
             var wc = RimMindMemoryWorldComponent.Instance;
             if (wc == null) { RimMindErrors.Warn("[RimMind-Memory] WorldComponent not initialized."); return; }
 
-            var settings = RimMindMemoryMod.Settings;
+            var settings = RimMindMemoryMod.CurrentSettings;
             int now = Find.TickManager.TicksGame;
             wc.AddPawnMemory(pawn,
                 MemoryEntry.Create("[Debug] Test memory entry", MemoryType.Manual, now, 0.6f),
@@ -45,7 +45,7 @@ namespace RimMind.Memory.Debug
             var store = wc.GetPawnStore(pawn);
             var sb = new StringBuilder();
             sb.AppendLine($"=== {PawnName(pawn)} Memory State ===");
-            sb.AppendLine($"[Diag] Memory system enabled: {RimMindMemoryMod.Settings.enableMemory}");
+            sb.AppendLine($"[Diag] Memory system enabled: {RimMindMemoryMod.CurrentSettings.enableMemory}");
             sb.AppendLine($"[Diag] API configured: {RimMindAPI.Settings.IsConfigured()}");
 
             if (store == null)
@@ -90,7 +90,7 @@ namespace RimMind.Memory.Debug
             var wc = RimMindMemoryWorldComponent.Instance;
             if (wc == null) { RimMindErrors.Warn("[RimMind-Memory] WorldComponent not initialized."); return; }
 
-            var settings = RimMindMemoryMod.Settings;
+            var settings = RimMindMemoryMod.CurrentSettings;
             int now = Find.TickManager.TicksGame;
             wc.AddNarratorMemory(
                 MemoryEntry.Create("[Debug] Test narrator entry", MemoryType.Event, now, 0.7f),
@@ -139,7 +139,7 @@ namespace RimMind.Memory.Debug
             var wc = RimMindMemoryWorldComponent.Instance;
             if (wc == null) return;
 
-            var settings = RimMindMemoryMod.Settings;
+            var settings = RimMindMemoryMod.CurrentSettings;
             DarkMemoryUpdater.Instance?.TriggerPawnDarkMemoryUpdate(pawn, wc, settings);
             Log.Message($"[RimMind-Memory] Triggered dark memory update for {PawnName(pawn)}.");
         }
@@ -156,7 +156,7 @@ namespace RimMind.Memory.Debug
             var wc = RimMindMemoryWorldComponent.Instance;
             if (wc == null) { RimMindErrors.Warn("[RimMind-Memory] WorldComponent not initialized."); return; }
 
-            var settings = RimMindMemoryMod.Settings;
+            var settings = RimMindMemoryMod.CurrentSettings;
             DarkMemoryUpdater.Instance?.TriggerNarratorDarkMemoryUpdate(wc, settings);
             Log.Message("[RimMind-Memory] Triggered narrator dark narrative update.");
         }
@@ -167,7 +167,7 @@ namespace RimMind.Memory.Debug
             var wc = RimMindMemoryWorldComponent.Instance;
             if (wc == null) { RimMindErrors.Warn("[RimMind-Memory] WorldComponent not initialized."); return; }
 
-            var settings = RimMindMemoryMod.Settings;
+            var settings = RimMindMemoryMod.CurrentSettings;
             int decayed = 0;
             int removed = 0;
 
@@ -224,7 +224,7 @@ namespace RimMind.Memory.Debug
         [DebugAction("RimMind Memory", "Show Memory Settings Summary", actionType = DebugActionType.Action)]
         public static void ShowMemorySettingsSummary()
         {
-            var s = RimMindMemoryMod.Settings;
+            var s = RimMindMemoryMod.CurrentSettings;
             var sb = new StringBuilder("=== RimMind Memory Settings ===");
             sb.AppendLine($"\nenableMemory: {s.enableMemory}");
             sb.AppendLine($"maxActive: {s.maxActive}  maxArchive: {s.maxArchive}  darkCount: {s.darkCount}");

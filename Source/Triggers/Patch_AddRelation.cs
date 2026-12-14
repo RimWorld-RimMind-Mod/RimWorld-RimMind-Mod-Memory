@@ -15,7 +15,7 @@ namespace RimMind.Memory.Triggers
 
         static void Postfix(Pawn_RelationsTracker __instance, PawnRelationDef def, Pawn otherPawn)
         {
-            if (!MemoryTriggerHelper.ShouldProcess(RimMindMemoryMod.Settings.triggerRelation)) return;
+            if (!MemoryTriggerHelper.ShouldProcess(RimMindMemoryMod.CurrentSettings.triggerRelation)) return;
 
             try
             {

@@ -32,7 +32,7 @@ namespace RimMind.Memory.UI
             var wc = RimMindMemoryWorldComponent.Instance;
             if (wc == null) return;
             var store = wc.GetPawnStore(_pawn);
-            var settings = RimMindMemoryMod.Settings;
+            var settings = RimMindMemoryMod.CurrentSettings;
 
             Text.Font = GameFont.Medium;
             Widgets.Label(new Rect(inRect.x, inRect.y, inRect.width - 100f, 30f),

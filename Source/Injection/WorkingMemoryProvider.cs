@@ -1,5 +1,4 @@
 using System.Text;
-using RimMind.Application.Common.Constants;
 using RimMind.Application.Common.Interfaces.Context;
 using RimMind.Domain.ValueObjects;
 using RimMind.Presentation.Api;
@@ -20,7 +19,7 @@ namespace RimMind.Memory.Injection
                 "working_memory", ContextLayer.L3_State, 0.3f,
                 async (ctx, ct) =>
                 {
-                    if (ctx.PawnId <= 0 || !RimMindMemoryMod.Settings.enableMemory) return null;
+                    if (ctx.PawnId <= 0 || !RimMindMemoryMod.CurrentSettings.enableMemory) return null;
                     return await RimMindAPI.MainThreadSnapshot.GetAsync<string?>(() =>
                     {
                         var pawn = RimMindPawnLookup.FindPawnByNumber(ctx.PawnId);
@@ -50,7 +49,7 @@ namespace RimMind.Memory.Injection
                         var result = sb.ToString().TrimEnd();
                         return string.IsNullOrEmpty(result) ? null : result;
                     }, null, ct: ct).ConfigureAwait(false);
-                }, RimMindOwnerConsts.MemoryModId, stalenessTicks: 750)); // legacy save data, never produced at runtime: staleness only
+                }, RimMindMemoryMod.ModuleOwnerId, stalenessTicks: 750)); // legacy save data, never produced at runtime: staleness only
         }
     }
 }

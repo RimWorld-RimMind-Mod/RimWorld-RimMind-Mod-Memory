@@ -37,7 +37,7 @@ namespace RimMind.Memory.DarkMemory
 
         public override void GameComponentTick()
         {
-            if (!RimMindMemoryMod.Settings.enableMemory) return;
+            if (!RimMindMemoryMod.CurrentSettings.enableMemory) return;
             var wc = RimMindMemoryWorldComponent.Instance;
             if (wc == null) return;
 
@@ -45,7 +45,7 @@ namespace RimMind.Memory.DarkMemory
             if (now <= 0 || (now % StaggerStepTicks) != 0) return;
 
             int slot = now / StaggerStepTicks;
-            var settings = RimMindMemoryMod.Settings;
+            var settings = RimMindMemoryMod.CurrentSettings;
 
             if (Find.Maps != null)
             {
