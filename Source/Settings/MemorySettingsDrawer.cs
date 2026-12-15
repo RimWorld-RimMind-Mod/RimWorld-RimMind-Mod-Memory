@@ -12,7 +12,7 @@ namespace RimMind.Memory
         private static Vector2 _settingsScrollPos = Vector2.zero;
         private static float _measuredHeight = 900f;
 
-        private static RimMindMemorySettings Settings => RimMindMemoryMod.Settings;
+        private static RimMindMemorySettings Settings => RimMindMemoryMod.CurrentSettings;
 
         private static string Tr(string key, string fallback, params object[] args)
             => RimMindAPI.Text.TrOr(key, fallback, args);

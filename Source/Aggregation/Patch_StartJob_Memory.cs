@@ -13,12 +13,12 @@ namespace RimMind.Memory.Aggregation
 
         static void Postfix(Pawn_JobTracker __instance, Job newJob)
         {
-            if (!RimMindMemoryMod.Settings.enableMemory) return;
-            if (!RimMindMemoryMod.Settings.triggerWorkSession) return;
+            if (!RimMindMemoryMod.CurrentSettings.enableMemory) return;
+            if (!RimMindMemoryMod.CurrentSettings.triggerWorkSession) return;
             var pawn = PawnField?.GetValue(__instance) as Pawn;
             if (pawn == null || !RimMindPawnLookup.IsActiveSpawnedColonist(pawn)) return;
 
-            var settings = RimMindMemoryMod.Settings;
+            var settings = RimMindMemoryMod.CurrentSettings;
             WorkSessionAggregator.Instance?.OnJobStarted(
                 pawn, newJob,
                 settings.maxActive, settings.maxArchive,

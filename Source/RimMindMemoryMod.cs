@@ -5,20 +5,20 @@ using RimMind.Presentation.Settings;
 using RimMind.Memory.Core;
 using RimMind.Memory.DarkMemory;
 using RimMind.Memory.Injection;
+using RimMind.Memory.Triggers;
 using RimMind.Memory.UI;
-using UnityEngine;
 using Verse;
 
 namespace RimMind.Memory
 {
     public class RimMindMemoryMod : RimMindSubmodBase<RimMindMemorySettings>
     {
-        public static new RimMindMemorySettings Settings = null!;
+        public const string ModuleOwnerId = "RimMindMemory";
 
         public RimMindMemoryMod(ModContentPack content) : base(content)
         {
-            Settings = base.Settings;
             InitializeHarmony();
+            MemoryGameEventHandlers.Register(OwnerModId);
 
             RimMindAPI.Context.RegisterSchema(
                 DarkMemoryResultParserPure.SchemaKey,
@@ -33,8 +33,5 @@ namespace RimMind.Memory
             RimMindAPI.Extensions<ISkipCheck>().Register(new MemoryActionSkipCheck());
             Log.Message("[RimMind-Memory] Initialized.");
         }
-
-        public override void DoSettingsWindowContents(Rect rect) =>
-            MemorySettingsDrawer.Draw(rect);
     }
 }

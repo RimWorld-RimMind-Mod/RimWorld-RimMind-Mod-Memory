@@ -1,4 +1,3 @@
-using RimMind.Application.Common.Constants;
 using RimMind.Application.Common.Interfaces.Extension;
 using RimMind.Memory.DarkMemory;
 using RimMind.Presentation.Api;
@@ -15,7 +14,7 @@ namespace RimMind.Memory
         public const int MinModCooldownTicks = 600;
 
         public string Id => DarkMemoryUpdater.RequestModId;
-        public string OwnerModId => RimMindOwnerConsts.MemoryModId;
+        public string OwnerModId => RimMindMemoryMod.ModuleOwnerId;
         public int CooldownTicks => RimMindAPI.Settings.ScaleCooldown(BaseModCooldownTicks, MinModCooldownTicks);
     }
 }

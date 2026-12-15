@@ -22,17 +22,19 @@
 
 **RimMind-Memory** 为 RimWorld 引入了受生物认知心理学启发的三层记忆体系。它拒绝将未经清洗的事件全量丢给大模型，而是通过分层聚合、自然遗忘衰减与重点固定，让小人的记忆既丰富又高效。
 
-### 三层记忆架构
-1. **活跃记忆（Active 层）**：按时间顺序记录近期工作会话、战斗/医疗节点、社交关系变化、伤病与殖民地重大事件（默认上限 `maxActive=30`）。
-2. **归档记忆（Archive 层）**：按重要度排序承接活跃层溢出的情节里程碑，自动淘汰最低重要度的日常噪音（默认上限 `maxArchive=50`）。
-3. **暗记忆（Dark 层）**：每日按交错槽位由 AI 提炼（`DarkMemoryUpdater`，每条 ≤50 字）的固定长期心理烙印，与 Core 的前缀缓存上下文层级对齐。
+### 三层记忆架构与双重时间衰减
+1. **活跃记忆（Active 层）**：按时间顺序记录近期工作会话、战斗/医疗节点、社交关系变化、伤病与殖民地重大事件（默认上限 `maxActive=30`）；未固定条目与 Archive 层一并参与每日重要度衰减。
+2. **归档记忆（Archive 层）**：按重要度排序承接活跃层溢出的情节里程碑，未固定条目同样参与每日重要度衰减与低值淘汰（默认上限 `maxArchive=50`）。
+3. **暗记忆（Dark 层）**：每日按交错槽位由 AI 提炼（`DarkMemoryUpdater`，每条 ≤50 字）的固定长期心理烙印，豁免衰减。
+4. **双重时间衰减**：存储期每日几何衰减（`I_{d+1} = I_d * (1 - r)`，默认 `r = 0.02`，同时作用于 **Active 与 Archive** 未固定条目）与检索期双曲近因加权（`score = I / (1 + 0.33 * daysAgo) * w_type * w_rel`，位于 `MemoryRetrievalScorer`）协同控制记忆遗忘与排序。
+5. **上下文注入层级**：`memory_pawn` 注入至 `L3_State`（Zone 4 动态状态尾区），`memory_narrator` 注入至 `L4_History`（Zone 3 历史区），避免动态记忆变动击穿 Zone 1–2 静态前缀缓存。
 
 ---
 
 ## 🎮 实机特性展示
 
 ![RimMind-Memory 实机展示](docs/images/showcase.jpg)
-*AI 上下文报文检视器实机（`Analysis` 页签）：直观展示四区提示词解耦结构（`System`、`Static`、`Dynamic`、`Tools`）、高达 `~95.1%` 的静态前缀缓存命中率，以及锚定在 Zone 2 稳定前缀中的殖民者档案与三层记忆。*
+*AI 上下文报文检视器实机（`Analysis` 页签）：直观展示四区提示词解耦结构（`System`、`Static`、`Dynamic`、`Tools`），其中 `memory_pawn`（`L3_State`）与 `memory_narrator`（`L4_History`）按动态区预算注入，保持 Zone 1–2 静态前缀缓存稳定命中。*
 
 ---
 

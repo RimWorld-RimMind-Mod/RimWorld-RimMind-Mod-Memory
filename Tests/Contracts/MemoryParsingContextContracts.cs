@@ -77,10 +77,14 @@ namespace RimMind.Memory.Tests.Contracts
         public void Importance_decay_preserves_threshold_and_pinned_boundaries()
         {
             ContractCaseRunner.Run(
-                ("zero and full rates retain calculator bounds", () =>
+                ("zero, full, out-of-range, and NaN rates retain calculator bounds", () =>
                 {
                     Assert.Equal(0.8f, ImportanceDecayCalculator.Decay(0.8f, 0f));
                     Assert.Equal(0f, ImportanceDecayCalculator.Decay(0.8f, 1f));
+                    Assert.Equal(0f, ImportanceDecayCalculator.Decay(0.8f, 1.5f));
+                    Assert.Equal(0.8f, ImportanceDecayCalculator.Decay(0.8f, -0.5f));
+                    Assert.Equal(0f, ImportanceDecayCalculator.Decay(float.NaN, 0.2f));
+                    Assert.Equal(0.8f, ImportanceDecayCalculator.Decay(0.8f, float.NaN));
                 }),
                 ("threshold equality is retained while lower values are removed", () =>
                 {
@@ -173,18 +177,19 @@ namespace RimMind.Memory.Tests.Contracts
                     Assert.DoesNotContain("todayEntries.Count == 0 && darkList.Count == 0", darkSource, StringComparison.Ordinal);
                     Assert.DoesNotContain("Scribe_Collections.Look(ref _pawnJitter", darkSource, StringComparison.Ordinal);
                 }),
-                ("narrator death memory filters out generic wildlife and nameless raiders", () =>
+                ("game events subscribe to Core bus without duplicate Harmony patches and keep death/injury filters", () =>
                 {
-                    string killSource = ReadMemorySource("Triggers/Patch_PawnKill.cs");
-                    Assert.Contains("if (!ShouldRecordNarratorDeath(__instance, hadRelatedColonist))", killSource, StringComparison.Ordinal);
-                    Assert.Contains("MemoryEntry.Create(content, MemoryType.Event, now, importance, colonistPawnId, deadTargetId)", killSource, StringComparison.Ordinal);
-                }),
-                ("injury trigger enforces severity threshold and per-pawn coalescing window", () =>
-                {
-                    string hediffSource = ReadMemorySource("Triggers/Patch_AddHediff.cs");
-                    Assert.Contains("public const float MinHediffSeverity = 0.20f;", hediffSource, StringComparison.Ordinal);
-                    Assert.Contains("public const int InjuryCoalesceWindowTicks = 2500;", hediffSource, StringComparison.Ordinal);
-                    Assert.Contains("ShouldRecordHediff(", hediffSource, StringComparison.Ordinal);
+                    string handlersSource = ReadMemorySource("Triggers/MemoryGameEventHandlers.cs");
+                    Assert.DoesNotContain("[HarmonyPatch", handlersSource, StringComparison.Ordinal);
+                    Assert.Contains("RimMindAPI.GameEvents.Subscribe<SkillLevelUpGameEvent>", handlersSource, StringComparison.Ordinal);
+                    Assert.Contains("RimMindAPI.GameEvents.Subscribe<HediffAddedGameEvent>", handlersSource, StringComparison.Ordinal);
+                    Assert.Contains("RimMindAPI.GameEvents.Subscribe<PawnKilledGameEvent>", handlersSource, StringComparison.Ordinal);
+                    Assert.Contains("RimMindAPI.GameEvents.Subscribe<IncidentExecutedGameEvent>", handlersSource, StringComparison.Ordinal);
+                    Assert.Contains("if (!ShouldRecordNarratorDeath(dead, hadRelatedColonist))", handlersSource, StringComparison.Ordinal);
+                    Assert.Contains("MemoryEntry.Create(content, MemoryType.Event, now, importance, colonistPawnId, deadTargetId)", handlersSource, StringComparison.Ordinal);
+                    Assert.Contains("public const float MinHediffSeverity = 0.20f;", handlersSource, StringComparison.Ordinal);
+                    Assert.Contains("public const int InjuryCoalesceWindowTicks = 2500;", handlersSource, StringComparison.Ordinal);
+                    Assert.Contains("ShouldRecordHediff(", handlersSource, StringComparison.Ordinal);
                 }),
                 ("relation trigger writes forward and reverse memories with targetPawnId", () =>
                 {
@@ -224,7 +229,7 @@ namespace RimMind.Memory.Tests.Contracts
 
                     Assert.Contains("BaseModCooldownTicks = 3000", cooldownSource, StringComparison.Ordinal);
                     Assert.Contains("Id => DarkMemoryUpdater.RequestModId", cooldownSource, StringComparison.Ordinal);
-                    Assert.Contains("OwnerModId => RimMindOwnerConsts.MemoryModId", cooldownSource, StringComparison.Ordinal);
+                    Assert.Contains("OwnerModId => RimMindMemoryMod.ModuleOwnerId", cooldownSource, StringComparison.Ordinal);
                     Assert.Contains("ShouldSkip(in SkipCheckArgs args) => false;", skipSource, StringComparison.Ordinal);
 
                     Assert.DoesNotContain("using RimMind.Application.Features.Json", parserSource, StringComparison.Ordinal);
@@ -306,7 +311,7 @@ namespace RimMind.Memory.Tests.Contracts
                 "public static class MemoryContextProvider",
                 "public static void Register()");
             Assert.Contains(
-                "private const string PublicProviderOwner = RimMindOwnerConsts.MemoryModId;",
+                "private const string PublicProviderOwner = RimMindMemoryMod.ModuleOwnerId;",
                 providerFields,
                 StringComparison.Ordinal);
             Assert.Contains(
@@ -341,7 +346,7 @@ namespace RimMind.Memory.Tests.Contracts
                 pawnBrief,
                 StringComparison.Ordinal);
             Assert.Contains(
-                "if(!RimMindMemoryMod.Settings.enableMemory)returnstring.Empty;",
+                "if(!RimMindMemoryMod.CurrentSettings.enableMemory)returnstring.Empty;",
                 compactPawnBrief,
                 StringComparison.Ordinal);
             Assert.Contains(
@@ -367,7 +372,7 @@ namespace RimMind.Memory.Tests.Contracts
                 "private static string BuildNarratorBrief()");
             string compactNarratorBrief = RemoveWhitespace(narratorBrief);
             Assert.Contains(
-                "if(!RimMindMemoryMod.Settings.enableMemory)returnstring.Empty;",
+                "if(!RimMindMemoryMod.CurrentSettings.enableMemory)returnstring.Empty;",
                 compactNarratorBrief,
                 StringComparison.Ordinal);
             Assert.Contains(

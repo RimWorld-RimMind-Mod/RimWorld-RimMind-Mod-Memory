@@ -7,7 +7,7 @@ namespace RimMind.Memory.Triggers
     {
         internal static bool ShouldProcess(bool triggerEnabled)
         {
-            return RimMindMemoryMod.Settings.enableMemory && triggerEnabled;
+            return RimMindMemoryMod.CurrentSettings.enableMemory && triggerEnabled;
         }
 
         internal static void WriteMemory(Pawn pawn, string content, MemoryType type, float importance)
@@ -25,7 +25,7 @@ namespace RimMind.Memory.Triggers
             var wc = RimMindMemoryWorldComponent.Instance;
             if (wc == null) return;
 
-            var settings = RimMindMemoryMod.Settings;
+            var settings = RimMindMemoryMod.CurrentSettings;
             int now = Find.TickManager.TicksGame;
             string resolvedPawnId = !string.IsNullOrEmpty(pawnId)
                 ? pawnId!

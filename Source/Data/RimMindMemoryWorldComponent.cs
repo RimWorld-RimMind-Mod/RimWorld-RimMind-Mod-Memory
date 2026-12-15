@@ -131,7 +131,7 @@ namespace RimMind.Memory.Data
         private void MergeFromSnapshot(string? json)
         {
             if (!ReferenceEquals(this, Instance)) return;
-            var settings = RimMindMemoryMod.Settings;
+            var settings = RimMindMemoryMod.CurrentSettings;
             lock (_storesLock)
             {
                 MemorySnapshotService.Merge(
