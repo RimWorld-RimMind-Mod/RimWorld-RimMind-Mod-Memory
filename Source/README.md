@@ -30,6 +30,11 @@ RimWorld settings or Core settings tab
   -> RimMindMemorySettings
 ```
 
+## Dual temporal decay
+
+- **Daily geometric storage decay** (`Decay/ImportanceDecayManager.cs`, `Core/ImportanceDecayCalculator.cs`): applies to non-pinned entries in both **Active** and **Archive** (`isPinned` and `Dark` entries are exempt): `I_{d+1} = max(0, I_d * (1 - clamp(r, 0, 1)))` (default `r = 0.02`); non-pinned entries below `minThreshold` are pruned.
+- **Retrieval-time hyperbolic recency scoring** (`Core/MemoryRetrievalScorer.cs`): pinned entries score `10000 + I`; non-pinned entries score `I * (1 / (1 + 0.33 * daysAgo)) * w_type * w_rel`, where `daysAgo = max(0, currentTick - tick) / 60000`, `w_type` is `Event: 1.3`, `Manual: 1.5`, `Dark: 2.0` (else `1.0`), and `w_rel` is `2.0` on normalized `targetPawnId` match or `1.75` on `targetName` content match (else `1.0`).
+
 ## Boundaries
 
 - Child modules write through `RimMindAPI.Memory`; they do not access stores or the world component.
